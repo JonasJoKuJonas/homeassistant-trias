@@ -247,7 +247,6 @@ class AsyncTriasClient:
         xml = xml.replace("NumberOfResults__", str(number_results))
         return xml
 
-    # DIESE METHODE FEHLTE - für config_flow.py benötigt
     async def location_information_request(
         self,
         location_name: str,
@@ -286,12 +285,17 @@ class AsyncTriasClient:
 
         return result["LocationInformationResponse"]
 
-    async def async_get_departures(self, location_id: str, number_results: int = 1):
+    async def async_get_departures(
+        self,
+        location_id: str,
+        number_results: int = 1,
+        dt: datetime | None = None,
+    ):
         """Async get departures with same structure as old get_departures()."""
         if number_results < 1:
             raise ValueError("Number of results must be 1 or greater")
 
-        payload = self._build_stop_event_request(location_id, number_results)
+        payload = self._build_stop_event_request(location_id, number_results, dt)
         response = await self._make_request(payload)
 
         stop_events = response["StopEventResponse"]["StopEventResult"]
@@ -345,13 +349,19 @@ class AsyncTriasClient:
         return xmlresult
 
     async def async_get_trip(
-        self, origin_id: str, destination_id: str, number_results: int = 1
+        self,
+        origin_id: str,
+        destination_id: str,
+        number_results: int = 1,
+        dt: datetime | None = None,
     ):
         """Async get trip with same structure as old get_trip()."""
         if number_results < 1:
             raise exceptions.InvalidNumberOfResults
 
-        payload = self._build_trip_request(origin_id, destination_id, number_results)
+        payload = self._build_trip_request(
+            origin_id, destination_id, number_results, dt
+        )
         response = await self._make_request(payload)
 
         trip_data = response["TripResponse"]["TripResult"]
@@ -391,8 +401,13 @@ class AsyncTriasClient:
                     leg_data["DestinationText"] = timed_leg["Service"][
                         "DestinationText"
                     ]["Text"]
+                    planned_bay = timed_leg["LegBoard"].get("PlannedBay")
+                    leg_data["PlannedBay"] = (
+                        planned_bay.get("Text")
+                        if isinstance(planned_bay, dict)
+                        else None
+                    )
 
-                    # Entry
                     leg_data["Entry"] = timed_leg["LegBoard"]["StopPointName"]["Text"]
                     leg_data["EntryTimetabledTime"] = to_datetime(
                         timed_leg["LegBoard"]["ServiceDeparture"]["TimetabledTime"]
@@ -407,7 +422,6 @@ class AsyncTriasClient:
                         leg_data["EntryEstimatedTime"],
                     )
 
-                    # Exit
                     leg_data["Exit"] = timed_leg["LegAlight"]["StopPointName"]["Text"]
                     leg_data["ExitTimetabledTime"] = to_datetime(
                         timed_leg["LegAlight"]["ServiceArrival"]["TimetabledTime"]

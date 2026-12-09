@@ -184,5 +184,39 @@
                 "search": "Erneut suchen"
             }
         }
+    },
+    "services": {
+        "get_connections": {
+            "name": "Verbindungen abfragen",
+            "description": "Ruft Abfahrten eines Haltestellen-Sensors oder Verbindungen eines Trip-Sensors für einen Zeitraum ab.",
+            "fields": {
+                "duration": {
+                    "name": "Zeitraum",
+                    "description": "Wie lange ab der Startzeit gesucht werden soll."
+                },
+                "start_time": {
+                    "name": "Startzeit",
+                    "description": "Beginn des Zeitraums. Ohne Angabe wird jetzt verwendet. Zeiten ohne Zeitzonenangabe werden als lokale HA-Zeit interpretiert."
+                },
+                "max_results": {
+                    "name": "Maximale Ergebnisse",
+                    "description": "Maximale Anzahl von API-Ergebnissen und zurückgegebenen Verbindungen. Ohne Angabe gelten die Sensor-Limits."
+                }
+            }
+        }
+    },
+    "exceptions": {
+        "one_sensor_required": {
+            "message": "Wähle genau einen Trias-Sensor aus."
+        },
+        "invalid_sensor": {
+            "message": "Das ausgewählte Ziel ist kein gültiger Trias-Haltestellen- oder Trip-Sensor."
+        },
+        "sensor_unavailable": {
+            "message": "Der ausgewählte Trias-Sensor ist momentan nicht verfügbar."
+        },
+        "api_error": {
+            "message": "Die Verbindungen konnten nicht von der TRIAS-API abgerufen werden: {error}"
+        }
     }
 }

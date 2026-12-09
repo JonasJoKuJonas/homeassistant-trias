@@ -180,5 +180,39 @@
         "search": "Procurar novamente"
       }
     }
+  },
+  "services": {
+    "get_connections": {
+      "name": "Obter ligações",
+      "description": "Obtém partidas para um sensor de paragem ou ligações para um sensor de viagem dentro de um período.",
+      "fields": {
+        "duration": {
+          "name": "Duração",
+          "description": "Durante quanto tempo pesquisar a partir da hora inicial."
+        },
+        "start_time": {
+          "name": "Hora inicial",
+          "description": "Início do período. Por omissão, é utilizada a hora atual. As horas sem fuso horário são interpretadas no fuso horário local do Home Assistant."
+        },
+        "max_results": {
+          "name": "Número máximo de resultados",
+          "description": "Número máximo de resultados pedidos à API e de ligações devolvidas. Por omissão, são utilizados os limites do sensor."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "one_sensor_required": {
+      "message": "Selecione exatamente um sensor Trias."
+    },
+    "invalid_sensor": {
+      "message": "O destino selecionado não é um sensor Trias válido de paragem ou viagem."
+    },
+    "sensor_unavailable": {
+      "message": "O sensor Trias selecionado não está disponível neste momento."
+    },
+    "api_error": {
+      "message": "Não foi possível obter ligações da API TRIAS: {error}"
+    }
   }
 }

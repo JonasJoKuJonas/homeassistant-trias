@@ -1,0 +1,24 @@
+get_connections:
+  target:
+    entity:
+      domain: sensor
+      integration: trias
+  fields:
+    duration:
+      required: true
+      example: {"hours": 1}
+      selector:
+        duration:
+          enable_day: false
+    start_time:
+      required: false
+      example: "2026-11-26 06:30:00"
+      selector:
+        datetime:
+    max_results:
+      required: false
+      example: 10
+      selector:
+        number:
+          min: 1
+          mode: box

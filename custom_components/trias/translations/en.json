@@ -183,5 +183,39 @@
         "search": "Search again"
       }
     }
+  },
+  "services": {
+    "get_connections": {
+      "name": "Get connections",
+      "description": "Fetches departures for a stop sensor or trip connections for a trip sensor within a time window.",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "How long to search from the start time."
+        },
+        "start_time": {
+          "name": "Start time",
+          "description": "Beginning of the time window. Defaults to now. Times without a timezone are interpreted in Home Assistant's local timezone."
+        },
+        "max_results": {
+          "name": "Maximum results",
+          "description": "Maximum number of API results and returned connections. Defaults to the sensor limits."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "one_sensor_required": {
+      "message": "Select exactly one Trias sensor."
+    },
+    "invalid_sensor": {
+      "message": "The selected target is not a valid Trias stop or trip sensor."
+    },
+    "sensor_unavailable": {
+      "message": "The selected Trias sensor is currently unavailable."
+    },
+    "api_error": {
+      "message": "Could not retrieve connections from the TRIAS API: {error}"
+    }
   }
 }
