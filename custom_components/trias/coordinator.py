@@ -57,7 +57,6 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
         except ValueError:
             self._auth_method = AuthMethod.REQUEST
 
-        # Async Client wird später erstellt
         self.client: AsyncTriasClient | None = None
 
         self.stop_list: dict[str, dict] = entry.options.get("stops", {})
@@ -246,25 +245,21 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
 
         _LOGGER.debug("Fetching new data from Trias API")
 
-        # Parallele Updates für Stops
         stop_tasks = []
         for stop_id, data in self.stops.items():
             task = self._async_update_stop(stop_id)
             stop_tasks.append(task)
 
-        # Parallele Updates für Trips
         trip_tasks = []
         for trip_id, data in self.trips.items():
             task = self._async_update_trip(trip_id)
             trip_tasks.append(task)
 
-        # Alle Tasks parallel ausführen mit Gesamt-Timeout
         try:
-            async with async_timeout.timeout(90):  # 90s Gesamt-Timeout
+            async with async_timeout.timeout(90):
                 await asyncio.gather(*stop_tasks, *trip_tasks, return_exceptions=True)
         except asyncio.TimeoutError:
             _LOGGER.warning("Update timed out after 90 seconds")
-            # Teilweise Daten sind bereits aktualisiert
             pass
 
         return True
@@ -274,7 +269,7 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
         self.stops[stop_id]["prevestly_ok"] = self.stops[stop_id]["ok"]
 
         try:
-            async with async_timeout.timeout(30):  # 30s pro Stop
+            async with async_timeout.timeout(30):
                 stop_options = self.stop_list.get(stop_id, {})
                 departure_limit = (
                     stop_options.get("departure_limit", self.departure_limit)
@@ -290,7 +285,6 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
             self.stops[stop_id]["data"] = {}
             return
 
-        # GENAU DAS GLEICHE VERHALTEN WIE IM ALTEN CODE
         if not departures:
             self.stops[stop_id]["ok"] = False
             self.stops[stop_id]["data"] = {}
@@ -298,13 +292,11 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
 
         data = {}
 
-        # Nächste Abfahrt (genau wie im alten Code)
         if departures[0]["EstimatedTime"]:
             data["next_departure"] = departures[0]["EstimatedTime"]
         else:
             data["next_departure"] = departures[0]["TimetabledTime"]
 
-        # Departure-Liste mit allen Attributen (genau wie im alten Code)
         departure_attr = []
         for departure in departures:
             departure_attr.append(
@@ -344,7 +336,7 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
         self.trips[trip_id]["prevestly_ok"] = data["ok"]
 
         try:
-            async with async_timeout.timeout(35):  # 35s pro Trip
+            async with async_timeout.timeout(35):
                 number_results = (
                     data["api_limit"]
                     if data.get("max_interchanges") is not None
@@ -359,7 +351,6 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
             self.trips[trip_id]["data"] = {}
             return
 
-        # GENAU DAS GLEICHE VERHALTEN WIE IM ALTEN CODE
         if not trips:
             self.trips[trip_id]["ok"] = False
             self.trips[trip_id]["data"] = {}
@@ -367,7 +358,7 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
             self.trips[trip_id]["attrs"]["available_trips"] = 0
             return
 
-        # TRĪAS liefert teils Verbindungen in der Vergangenheit: rausfiltern.
+        # TRIAS can return past connections, so discard them.
         trips = [trip for trip in trips if not self._is_trip_in_past(trip)]
         max_interchanges = data.get("max_interchanges")
         if max_interchanges is not None:
@@ -384,10 +375,8 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
         available_trips = len(trips)
         trips = trips[: int(data["display_limit"])]
 
-        # Erster Trip wird als Hauptwert verwendet (wie im alten Code)
         first_trip = trips[0]
 
-        # Daten für den Haupt-Sensorwert (erster Trip)
         if first_trip.get("EstimatedStartTime"):
             next_departure = first_trip["EstimatedStartTime"]
         else:
@@ -395,7 +384,6 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
 
         trip_data = {"start": next_departure}
 
-        # Attributes für den ersten Trip (wie im alten Code)
         attr = {
             "StartTime": first_trip["StartTime"],
             "TimetabledStartTime": first_trip["StartTimetabledTime"],
@@ -407,6 +395,7 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
             "EstimatedEndTime": first_trip.get("EstimatedEndTime"),
             "Interchanges": first_trip["Interchanges"],
             "LineName": first_trip["Transportation"][0]["LineName"],
+            "PlannedBay": first_trip["Transportation"][0].get("PlannedBay"),
             "DestinationText": first_trip["Transportation"][0]["DestinationText"],
             "Duration": first_trip["Duration"],
             "Delay": (str(first_trip["Delay"]) if first_trip.get("Delay") else None),
@@ -422,7 +411,6 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
             ),
         }
 
-        # Weitere Trips als departures-Liste (wie im alten Code)
         departures = []
         for idx, trip in enumerate(trips):
             trip_info = {
@@ -437,6 +425,7 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
                 "EstimatedEndTime": trip.get("EstimatedEndTime"),
                 "Interchanges": trip["Interchanges"],
                 "LineName": trip["Transportation"][0]["LineName"],
+                "PlannedBay": trip["Transportation"][0].get("PlannedBay"),
                 "DestinationText": trip["Transportation"][0]["DestinationText"],
                 "Duration": trip["Duration"],
                 "Delay": (str(trip["Delay"]) if trip.get("Delay") else None),
@@ -452,7 +441,6 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
                 ),
             }
 
-            # Berechne Verzögerung für Abfahrt (wie im alten Code)
             if trip_info.get("EstimatedStartTime") and trip_info.get("StartTime"):
                 delay = trip_info["EstimatedStartTime"] - trip_info["StartTime"]
                 trip_info["CurrentDelay"] = str(delay)
@@ -462,7 +450,6 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
 
         attr["departures"] = departures
 
-        # Füge zusätzlich die Anzahl der verfügbaren Trips hinzu
         attr["available_trips"] = available_trips
 
         self.trips[trip_id]["data"] = trip_data
