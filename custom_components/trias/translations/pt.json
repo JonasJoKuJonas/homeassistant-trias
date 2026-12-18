@@ -199,6 +199,40 @@
           "description": "Número máximo de resultados pedidos à API e de ligações devolvidas. Por omissão, são utilizados os limites do sensor."
         }
       }
+    },
+    "get_journey_info": {
+      "name": "Obter informações da viagem",
+      "description": "Obtém informações em tempo real da primeira ligação de um sensor de viagem Trias selecionado.",
+      "fields": {
+        "trip_sensor": {
+          "name": "Sensor de viagem",
+          "description": "Selecione o sensor de viagem Trias a consultar."
+        },
+        "journey_ref": {
+          "name": "Substituir referência da viagem",
+          "description": "Substituição opcional. Se indicada, operating_day_ref também tem de ser indicado."
+        },
+        "operating_day_ref": {
+          "name": "Substituir referência do dia de operação",
+          "description": "Substituição opcional usada juntamente com journey_ref. Sem substituições, são usadas as referências da primeira ligação."
+        },
+        "start_stop_point_refs": {
+          "name": "Referências das paragens de início",
+          "description": "Template opcional para uma ou mais StopPointRefs. Separe várias referências com uma nova linha ou vírgula; a primeira correspondência é utilizada como início. Por omissão, é utilizada a paragem inicial do sensor."
+        },
+        "destination_stop_point_refs": {
+          "name": "Referências das paragens de destino",
+          "description": "Template opcional para uma ou mais StopPointRefs. Separe várias referências com uma nova linha ou vírgula; a primeira correspondência após o início é utilizada como destino. Por omissão, é utilizada a paragem de destino do sensor."
+        },
+        "include_stops": {
+          "name": "Incluir chamadas das paragens",
+          "description": "Inclui todos os dados PreviousCall e OnwardCall devolvidos pela TRIAS em stops."
+        },
+        "use_estimated_time_for_current_stops": {
+          "name": "Usar hora estimada para paragens atuais",
+          "description": "Determina previous e next a partir de todos os dados PreviousCall e OnwardCall usando a hora estimada de partida, ou a hora estimada de chegada quando esta não existe."
+        }
+      }
     }
   },
   "exceptions": {
@@ -211,8 +245,35 @@
     "sensor_unavailable": {
       "message": "O sensor Trias selecionado não está disponível neste momento."
     },
+    "integration_unavailable": {
+      "message": "A entrada Trias selecionada não está carregada neste momento."
+    },
+    "invalid_trip_sensor": {
+      "message": "A entidade selecionada não é um sensor de viagem Trias válido. Não é possível utilizar sensores de paragem."
+    },
+    "journey_reference_pair_required": {
+      "message": "Indique ambos os overrides journey_ref e operating_day_ref, ou deixe ambos vazios para usar a primeira ligação do sensor."
+    },
+    "journey_reference_unavailable": {
+      "message": "O sensor de viagem selecionado não tem atualmente uma JourneyRef para a primeira ligação."
+    },
+    "trip_start_stop_not_found": {
+      "message": "A paragem inicial do sensor ({stop_point_ref}) não foi encontrada nas chamadas de viagem TRIAS."
+    },
+    "trip_end_stop_not_found": {
+      "message": "A paragem de destino do sensor ({stop_point_ref}) não foi encontrada nas chamadas de viagem TRIAS. A rota pode exigir um transbordo."
+    },
     "api_error": {
       "message": "Não foi possível obter ligações da API TRIAS: {error}"
+    },
+    "journey_api_error": {
+      "message": "Não foi possível obter informações da viagem da API TRIAS: {error}"
+    },
+    "journey_api_response_error": {
+      "message": "A API TRIAS devolveu um erro: {error}"
+    },
+    "journey_info_unavailable": {
+      "message": "A resposta da API TRIAS não contém chamadas de partida e chegada. Campos da resposta: {response_keys}"
     }
   }
 }

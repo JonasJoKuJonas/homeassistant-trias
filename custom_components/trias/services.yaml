@@ -22,3 +22,43 @@ get_connections:
         number:
           min: 1
           mode: box
+get_journey_info:
+  fields:
+    trip_sensor:
+      required: true
+      selector:
+        entity:
+          multiple: false
+          filter:
+            - domain: sensor
+              integration: trias
+    journey_ref:
+      required: false
+      example: "journey-reference"
+      selector:
+        text:
+    operating_day_ref:
+      required: false
+      example: "2026-11-26"
+      selector:
+        text:
+    start_stop_point_refs:
+      required: false
+      example: "{{ ['de:08216:34763', 'de:08216:34763:2:2'] | join('\\n') }}"
+      selector:
+        template:
+    destination_stop_point_refs:
+      required: false
+      example: "{{ ['de:08212:90', 'de:08212:89:3:1'] | join('\\n') }}"
+      selector:
+        template:
+    include_stops:
+      required: false
+      default: false
+      selector:
+        boolean:
+    use_estimated_time_for_current_stops:
+      required: false
+      default: false
+      selector:
+        boolean:

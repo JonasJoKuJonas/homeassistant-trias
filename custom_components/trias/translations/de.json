@@ -203,6 +203,40 @@
                     "description": "Maximale Anzahl von API-Ergebnissen und zurückgegebenen Verbindungen. Ohne Angabe gelten die Sensor-Limits."
                 }
             }
+        },
+        "get_journey_info": {
+            "name": "Fahrtdetails abfragen",
+            "description": "Ruft Live-Informationen zur ersten Verbindung eines ausgewählten Trias-Verbindungssensors ab.",
+            "fields": {
+                "trip_sensor": {
+                  "name": "Verbindungssensor",
+                  "description": "Wähle den Trias-Verbindungssensor für die Abfrage aus."
+                },
+                "journey_ref": {
+                  "name": "Fahrtreferenz überschreiben",
+                  "description": "Optionaler Override. Wenn angegeben, muss auch operating_day_ref angegeben werden."
+                },
+                "operating_day_ref": {
+                  "name": "Betriebstagsreferenz überschreiben",
+                  "description": "Optionaler Override, der zusammen mit journey_ref verwendet wird. Ohne Overrides gelten die Referenzen der ersten Sensorverbindung."
+                },
+                "start_stop_point_refs": {
+                  "name": "Start-Haltestellenreferenzen",
+                  "description": "Optionales Template für eine oder mehrere StopPointRefs. Mehrere Referenzen mit Zeilenumbruch oder Komma trennen; die erste passende wird als Start verwendet. Ohne Angabe gilt die Start-Haltestelle des Sensors."
+                },
+                "destination_stop_point_refs": {
+                  "name": "Ziel-Haltestellenreferenzen",
+                  "description": "Optionales Template für eine oder mehrere StopPointRefs. Mehrere Referenzen mit Zeilenumbruch oder Komma trennen; die erste passende nach dem Start wird als Ziel verwendet. Ohne Angabe gilt die Ziel-Haltestelle des Sensors."
+                },
+                "include_stops": {
+                  "name": "Haltestellen-Aufrufe einschließen",
+                  "description": "Gibt alle von TRIAS gelieferten PreviousCall- und OnwardCall-Daten unter stops zurück."
+                },
+                "use_estimated_time_for_current_stops": {
+                  "name": "Geschätzte Zeit für aktuelle Haltestellen",
+                  "description": "Bestimmt previous und next aus allen PreviousCall- und OnwardCall-Daten anhand der geschätzten Abfahrtszeit; wenn diese fehlt, wird die geschätzte Ankunftszeit verwendet."
+                }
+            }
         }
     },
     "exceptions": {
@@ -215,8 +249,35 @@
         "sensor_unavailable": {
             "message": "Der ausgewählte Trias-Sensor ist momentan nicht verfügbar."
         },
+        "integration_unavailable": {
+            "message": "Der ausgewählte Trias-Config-Entry ist momentan nicht geladen."
+        },
+        "invalid_trip_sensor": {
+            "message": "Die ausgewählte Entität ist kein gültiger Trias-Verbindungssensor. Haltestellensensoren können nicht verwendet werden."
+        },
+        "journey_reference_pair_required": {
+            "message": "Gib beide Overrides journey_ref und operating_day_ref an oder lasse beide leer, um die erste Sensorverbindung zu verwenden."
+        },
+        "journey_reference_unavailable": {
+            "message": "Der ausgewählte Verbindungssensor hat aktuell keine JourneyRef für seine erste Verbindung."
+        },
+        "trip_start_stop_not_found": {
+            "message": "Die Start-Haltestelle des Sensors ({stop_point_ref}) wurde in den TRIAS-Fahrtaufrufen nicht gefunden."
+        },
+        "trip_end_stop_not_found": {
+            "message": "Die Ziel-Haltestelle des Sensors ({stop_point_ref}) wurde in den TRIAS-Fahrtaufrufen nicht gefunden. Möglicherweise ist ein Umstieg erforderlich."
+        },
         "api_error": {
             "message": "Die Verbindungen konnten nicht von der TRIAS-API abgerufen werden: {error}"
+        },
+        "journey_api_error": {
+            "message": "Die Fahrtdetails konnten nicht von der TRIAS-API abgerufen werden: {error}"
+        },
+        "journey_api_response_error": {
+            "message": "Die TRIAS-API hat einen Fehler zurückgegeben: {error}"
+        },
+        "journey_info_unavailable": {
+            "message": "Die TRIAS-API-Antwort enthält keine Abfahrts- und Ankunftsereignisse. Antwortfelder: {response_keys}"
         }
     }
 }

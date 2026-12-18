@@ -202,6 +202,40 @@
           "description": "Maximum number of API results and returned connections. Defaults to the sensor limits."
         }
       }
+    },
+    "get_journey_info": {
+      "name": "Get journey information",
+      "description": "Fetches live information for the first connection of a selected Trias trip sensor.",
+      "fields": {
+        "trip_sensor": {
+          "name": "Trip sensor",
+          "description": "Select the Trias trip sensor to query."
+        },
+        "journey_ref": {
+          "name": "Journey reference override",
+          "description": "Optional override. If provided, operating_day_ref must also be provided."
+        },
+        "operating_day_ref": {
+          "name": "Operating day reference override",
+          "description": "Optional override used together with journey_ref. Without overrides, the first connection's references are used."
+        },
+        "start_stop_point_refs": {
+          "name": "Start stop references",
+          "description": "Optional template for one or more StopPointRefs. Separate multiple references with a newline or comma; the first matching reference is used as the start. Defaults to the trip sensor's start stop."
+        },
+        "destination_stop_point_refs": {
+          "name": "Destination stop references",
+          "description": "Optional template for one or more StopPointRefs. Separate multiple references with a newline or comma; the first match after the start is used as the destination. Defaults to the trip sensor's destination stop."
+        },
+        "include_stops": {
+          "name": "Include stop calls",
+          "description": "Include all PreviousCall and OnwardCall data returned by TRIAS under stops."
+        },
+        "use_estimated_time_for_current_stops": {
+          "name": "Use estimated time for current stops",
+          "description": "Determine previous and next from all PreviousCall and OnwardCall data using estimated departure time, falling back to estimated arrival time."
+        }
+      }
     }
   },
   "exceptions": {
@@ -214,8 +248,35 @@
     "sensor_unavailable": {
       "message": "The selected Trias sensor is currently unavailable."
     },
+    "integration_unavailable": {
+      "message": "The selected Trias config entry is not currently loaded."
+    },
+    "invalid_trip_sensor": {
+      "message": "The selected entity is not a valid Trias trip sensor. Stop sensors cannot be used."
+    },
+    "journey_reference_pair_required": {
+      "message": "Provide both journey_ref and operating_day_ref overrides, or leave both empty to use the sensor's first connection."
+    },
+    "journey_reference_unavailable": {
+      "message": "The selected trip sensor does not currently have a JourneyRef for its first connection."
+    },
+    "trip_start_stop_not_found": {
+      "message": "The trip sensor's start stop ({stop_point_ref}) was not found in the TRIAS journey calls."
+    },
+    "trip_end_stop_not_found": {
+      "message": "The trip sensor's destination stop ({stop_point_ref}) was not found in the TRIAS journey calls. The route may require a transfer."
+    },
     "api_error": {
       "message": "Could not retrieve connections from the TRIAS API: {error}"
+    },
+    "journey_api_error": {
+      "message": "Could not retrieve journey information from the TRIAS API: {error}"
+    },
+    "journey_api_response_error": {
+      "message": "The TRIAS API returned an error: {error}"
+    },
+    "journey_info_unavailable": {
+      "message": "The TRIAS API response did not contain departure and arrival calls. Response fields: {response_keys}"
     }
   }
 }

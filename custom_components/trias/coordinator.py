@@ -398,6 +398,8 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
             "PlannedBay": first_trip["Transportation"][0].get("PlannedBay"),
             "DestinationText": first_trip["Transportation"][0]["DestinationText"],
             "Duration": first_trip["Duration"],
+            "JourneyRef": first_trip.get("JourneyRef"),
+            "OperatingDayRef": first_trip.get("OperatingDayRef"),
             "Delay": (str(first_trip["Delay"]) if first_trip.get("Delay") else None),
             "DelaySeconds": (
                 int(first_trip["Delay"].total_seconds())
@@ -428,6 +430,8 @@ class TriasDataUpdateCoordinator(DataUpdateCoordinator):
                 "PlannedBay": trip["Transportation"][0].get("PlannedBay"),
                 "DestinationText": trip["Transportation"][0]["DestinationText"],
                 "Duration": trip["Duration"],
+                "JourneyRef": trip.get("JourneyRef"),
+                "OperatingDayRef": trip.get("OperatingDayRef"),
                 "Delay": (str(trip["Delay"]) if trip.get("Delay") else None),
                 "DelaySeconds": (
                     int(trip["Delay"].total_seconds())

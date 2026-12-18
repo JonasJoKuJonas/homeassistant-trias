@@ -1,6 +1,7 @@
 """Async client for Trias API."""
 
 from enum import StrEnum
+from xml.sax.saxutils import escape
 
 import aiohttp
 import async_timeout
@@ -229,6 +230,45 @@ class AsyncTriasClient:
 
         return xml
 
+    def _build_trip_info_request(
+        self, journey_ref: str, operating_day_ref: str
+    ) -> str:
+        """Build XML for a trip information request."""
+        return f"""
+<TripInfoRequest>
+    <JourneyRef>{escape(journey_ref)}</JourneyRef>
+    <OperatingDayRef>{escape(operating_day_ref)}</OperatingDayRef>
+    <Params>
+        <UseTimetabledDataOnly>false</UseTimetabledDataOnly>
+        <IncludeCalls>true</IncludeCalls>
+        <IncludePosition>false</IncludePosition>
+        <IncludeService>true</IncludeService>
+    </Params>
+</TripInfoRequest>
+"""
+
+    @staticmethod
+    def _find_trip_reference(data: dict | list, key: str) -> str | None:
+        """Find a TRIAS reference in a nested trip result."""
+        if isinstance(data, dict):
+            value = data.get(key)
+            if isinstance(value, str):
+                return value
+            for nested_value in data.values():
+                if isinstance(nested_value, (dict, list)):
+                    if reference := AsyncTriasClient._find_trip_reference(
+                        nested_value, key
+                    ):
+                        return reference
+        elif isinstance(data, list):
+            for nested_value in data:
+                if isinstance(nested_value, (dict, list)):
+                    if reference := AsyncTriasClient._find_trip_reference(
+                        nested_value, key
+                    ):
+                        return reference
+        return None
+
     def _build_location_request(self, location_name: str, number_results: int = 1):
         """Build XML for location request."""
         xml = """
@@ -380,6 +420,9 @@ class AsyncTriasClient:
                 "EndTime": to_datetime(trip["Trip"]["EndTime"]),
                 "Transportation": [],
             }
+            for reference_key in ("JourneyRef", "OperatingDayRef"):
+                if reference := self._find_trip_reference(trip, reference_key):
+                    trip_result[reference_key] = reference
 
             transport_data = trip["Trip"]["TripLeg"]
 
@@ -503,6 +546,21 @@ class AsyncTriasClient:
             trip_results.append(trip_result)
 
         return trip_results
+
+    async def async_get_trip_info(
+        self, journey_ref: str, operating_day_ref: str
+    ) -> dict:
+        """Get live trip information using its TRIAS journey references."""
+        response = await self._make_request(
+            self._build_trip_info_request(journey_ref, operating_day_ref)
+        )
+        _LOGGER.debug("Trip info response: %s", response)
+        try:
+            return response["TripInfoResponse"]
+        except KeyError as err:
+            raise exceptions.ApiError(
+                "TripInfoResponse missing from API response"
+            ) from err
 
     async def async_get_station_data(self, location_id: str):
         """Async get station data with same structure as old get_station_data()."""
